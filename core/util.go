@@ -26,8 +26,8 @@ func createZstdConfigsTable(db Conn) error {
 	`)
 }
 
-// escapeIdentifier escapes a SQL identifier by wrapping in double quotes.
-// For SQLite compatibility, we use backticks which are always supported.
+// escapeIdentifier escapes a SQL identifier by wrapping it in backticks,
+// which are always supported by SQLite.
 func escapeIdentifier(name string) string {
 	return "`" + strings.ReplaceAll(name, "`", "``") + "`"
 }

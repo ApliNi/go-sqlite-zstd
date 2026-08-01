@@ -19,7 +19,7 @@ INSTEAD OF 触发器  -->  拦截 INSERT/UPDATE/DELETE，管理压缩标记
 
 ## 用法
 
-数据库连接由用户代码建立。两种驱动适配器（`ncruces/sqlitezstd`、`zombiezen/sqlitezstd`）为独立的正式包子目录（`src/ncruces/sqlitezstd/`、`src/zombiezen/sqlitezstd/`），业务代码只需引用对应适配器包与 sqlite 库本体，也可按 `core.Conn` 接口自行适配任意 sqlite 库。
+数据库连接由用户代码建立。两种驱动适配器（`ncruces/sqlitezstd`、`zombiezen/sqlitezstd`）为独立的正式包子目录（`ncruces/sqlitezstd/`、`zombiezen/sqlitezstd/`），业务代码只需引用对应适配器包与 sqlite 库本体，也可按 `core.Conn` 接口自行适配任意 sqlite 库。
 
 ### 方式一：ncruces/go-sqlite3
 
@@ -29,7 +29,7 @@ INSTEAD OF 触发器  -->  拦截 INSERT/UPDATE/DELETE，管理压缩标记
 import (
     "github.com/ncruces/go-sqlite3"
     "github.com/ApliNi/go-sqlite-zstd/core"
-    "github.com/ApliNi/go-sqlite-zstd/ncruces/sqlitezstd" // 适配器包，见 src/ncruces/sqlitezstd/
+    "github.com/ApliNi/go-sqlite-zstd/ncruces/sqlitezstd" // 适配器包，见 ncruces/sqlitezstd/
 )
 
 db, _ := sqlite3.Open(":memory:")
@@ -46,7 +46,7 @@ core.Register(&sqlitezstd.Conn{Conn: db}) // 注册扩展函数
 import (
     "zombiezen.com/go/sqlite"
     "github.com/ApliNi/go-sqlite-zstd/core"
-    "github.com/ApliNi/go-sqlite-zstd/zombiezen/sqlitezstd" // 适配器包，见 src/zombiezen/sqlitezstd/
+    "github.com/ApliNi/go-sqlite-zstd/zombiezen/sqlitezstd" // 适配器包，见 zombiezen/sqlitezstd/
 )
 
 db, _ := sqlite.OpenConn(":memory:")
@@ -59,7 +59,7 @@ core.Register(&sqlitezstd.Conn{Conn: db}) // 注册扩展函数
 
 | 函数 | 说明 |
 |------|------|
-| `zstd_compress(data, level, dict, compact)` | 压缩数据，可选字典 |
+| `zstd_compress(data, level, dict, compact)` | 压缩数据，dict 为字典 ID（0 表示无字典） |
 | `zstd_decompress(data, is_text, dict, compact)` | 解压数据 |
 | `zstd_compress_col(data, level, dict, compact)` | NULL 安全的列压缩 |
 | `zstd_decompress_col(data, is_text, dict, compact)` | NULL 安全的列解压 |
@@ -108,6 +108,6 @@ core.Register(&sqlitezstd.Conn{Conn: db}) // 注册扩展函数
 ## 限制
 
 - 不支持作为索引一部分的列
-- `compact` 模式仅去除 magic bytes + CRC（不去除 dictid），每行节省 5-8 字节（Rust 版节省 8-12 字节）
+- `compact` 模式去除 zstd magic bytes（带字典时同时关闭 CRC），每行可节省数字节
 - 表必须有主键
 - 对原始表执行 DDL 变更需先删除视图再重建

@@ -162,10 +162,6 @@ func (v ncValue) Blob(buf []byte) []byte {
 	return v.v.Blob(buf)
 }
 
-func (v ncValue) Bool() bool {
-	return v.v.Bool()
-}
-
 // ncContext adapts sqlite3.Context to core.Context.
 type ncContext struct {
 	conn *Conn
@@ -202,14 +198,6 @@ func (c ncContext) ResultNull() {
 
 func (c ncContext) ResultError(err error) {
 	c.ctx.ResultError(err)
-}
-
-func (c ncContext) SetAuxData(n int, data any) {
-	c.ctx.SetAuxData(n, data)
-}
-
-func (c ncContext) GetAuxData(n int) any {
-	return c.ctx.GetAuxData(n)
 }
 
 // ncTxn adapts sqlite3.Txn to core.Txn.

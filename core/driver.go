@@ -59,7 +59,6 @@ type Value interface {
 	Float() float64
 	Text() string
 	Blob(buf []byte) []byte
-	Bool() bool
 }
 
 // Context is the execution context of an SQL function.
@@ -72,8 +71,6 @@ type Context interface {
 	ResultNull()
 	ResultError(err error)
 	Conn() Conn
-	SetAuxData(n int, data any)
-	GetAuxData(n int) any
 }
 
 // Txn is the abstraction of a transaction.

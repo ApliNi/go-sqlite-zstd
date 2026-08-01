@@ -23,6 +23,6 @@ require (
 	modernc.org/sqlite v1.37.1 // indirect
 )
 
-replace github.com/ApliNi/go-sqlite-zstd/zombiezen => ../../src/zombiezen
+replace github.com/ApliNi/go-sqlite-zstd/zombiezen => ../../zombiezen
 
-replace github.com/ApliNi/go-sqlite-zstd => ../../src
+replace github.com/ApliNi/go-sqlite-zstd => ../..

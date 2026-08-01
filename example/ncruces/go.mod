@@ -15,6 +15,6 @@ require (
 	golang.org/x/sys v0.46.0 // indirect
 )
 
-replace github.com/ApliNi/go-sqlite-zstd/ncruces => ../../src/ncruces
+replace github.com/ApliNi/go-sqlite-zstd/ncruces => ../../ncruces
 
-replace github.com/ApliNi/go-sqlite-zstd => ../../src
+replace github.com/ApliNi/go-sqlite-zstd => ../..

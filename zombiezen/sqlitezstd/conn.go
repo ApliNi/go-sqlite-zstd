@@ -74,7 +74,7 @@ func (c *Conn) CreateFunction(name string, nArg int, flag core.FunctionFlag, fn 
 		Deterministic: flag&core.DETERMINISTIC != 0,
 		AllowIndirect: flag&core.INNOCUOUS != 0,
 		Scalar: func(ctx sqlite.Context, args []sqlite.Value) (sqlite.Value, error) {
-			zctx := &zzContext{conn: c, ctx: ctx}
+			zctx := &zzContext{conn: c}
 			zargs := make([]core.Value, len(args))
 			for i := range args {
 				zargs[i] = newZZValue(args[i])
@@ -284,17 +284,6 @@ func (v zzValue) Blob(buf []byte) []byte {
 	}
 }
 
-func (v zzValue) Bool() bool {
-	switch v.typ {
-	case core.TEXT:
-		return len(v.s) > 0
-	case core.BLOB:
-		return len(v.b) > 0
-	default:
-		return v.f != 0 || v.i != 0
-	}
-}
-
 // zzResult captures the result produced through a zzContext.
 type zzResult struct {
 	set  bool
@@ -329,7 +318,6 @@ func (r zzResult) toValue() sqlite.Value {
 // through the context, so results are captured here and converted.
 type zzContext struct {
 	conn   *Conn
-	ctx    sqlite.Context
 	result zzResult
 }
 
@@ -365,14 +353,6 @@ func (c *zzContext) ResultError(err error) {
 	c.result = zzResult{set: true, err: err}
 }
 
-func (c *zzContext) SetAuxData(n int, data any) {
-	c.ctx.SetAuxData(n, data)
-}
-
-func (c *zzContext) GetAuxData(n int) any {
-	return c.ctx.AuxData(n)
-}
-
 // zzAggregate adapts the core iter.Seq-based aggregate to the zombiezen
 // MakeAggregate/Step/WindowValue/Finalize pattern. Rows are accumulated in
 // Step (as snapshots) and replayed through the core aggregate function in
@@ -393,7 +373,7 @@ func (a *zzAggregate) Step(ctx sqlite.Context, rowArgs []sqlite.Value) error {
 }
 
 func (a *zzAggregate) WindowValue(ctx sqlite.Context) (sqlite.Value, error) {
-	zctx := &zzContext{conn: a.conn, ctx: ctx}
+	zctx := &zzContext{conn: a.conn}
 	a.fn(zctx, func(yield func([]core.Value) bool) {
 		for _, row := range a.rows {
 			if !yield(row) {

@@ -100,6 +100,7 @@ func registerCompressFunctions(db Conn) error {
 					zstd.WithEncoderDict(dictBytes),
 					zstd.WithEncoderLevel(encoderLevel(level)),
 					zstd.WithEncoderCRC(!compact),
+					zstd.WithSingleSegment(true),
 				)
 				if err != nil {
 					ctx.ResultError(err)

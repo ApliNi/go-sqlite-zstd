@@ -26,7 +26,7 @@ func DefaultConfig() TransparentConfig {
 		DictSizeRatio:                   0.01,
 		TrainDictSamplesRatio:           100,
 		MinDictSizeBytesForTraining:     5000,
-		IncrementalCompressionStepBytes: 1677721, // ~1.67MB
+		IncrementalCompressionStepBytes: 1677721, // 1677721 bytes ≈ 1.6 MiB (16 MiB / 10)
 	}
 }
 
